@@ -1,3 +1,4 @@
+using librarymanagementapp.Data;
 using librarymanagementapp.Models;
 using Microsoft.AspNetCore.Mvc;
 
@@ -5,27 +6,27 @@ namespace librarymanagementapp.Controllers
 {
     public class BookController : Controller
     {
-        public static List<BookModel> books = new List<BookModel>()
+        private readonly LibraryDbContext _context;
+
+        public BookController(LibraryDbContext context)
         {
-            new BookModel { Id = 1, Title = "1984", Author = "George Orwell", Year = 1949 },
-            new BookModel { Id = 2, Title = "The Hobbit", Author = "J.R.R. Tolkien", Year = 1937 }
-        };
+            _context = context;
+        }
 
         public IActionResult Index()
         {
+            List<BookModel> books = _context.Books.ToList();
             return View(books);
         }
 
         public IActionResult Details(int id)
         {
-            foreach (var book in books)
+            BookModel? book = _context.Books.Find(id);
+            if (book == null)
             {
-                if (book.Id == id)
-                {
-                    return View(book);
-                }
+                return NotFound();
             }
-            return NotFound();
+            return View(book);
         }
 
         public IActionResult Create()
@@ -38,16 +39,8 @@ namespace librarymanagementapp.Controllers
         {
             if (ModelState.IsValid)
             {
-                int newId = 1;
-                foreach (var b in books)
-                {
-                    if (b.Id >= newId)
-                    {
-                        newId = b.Id + 1;
-                    }
-                }
-                book.Id = newId;
-                books.Add(book);
+                _context.Books.Add(book);
+                _context.SaveChanges();
                 return RedirectToAction("Index");
             }
             return View(book);
@@ -55,65 +48,45 @@ namespace librarymanagementapp.Controllers
 
         public IActionResult Edit(int id)
         {
-            foreach (var book in books)
+            BookModel? book = _context.Books.Find(id);
+            if (book == null)
             {
-                if (book.Id == id)
-                {
-                    return View(book);
-                }
+                return NotFound();
             }
-            return NotFound();
+            return View(book);
         }
 
         [HttpPost]
-        public IActionResult Edit(BookModel updatedBook)
+        public IActionResult Edit(BookModel book)
         {
             if (ModelState.IsValid)
             {
-                foreach (var book in books)
-                {
-                    if (book.Id == updatedBook.Id)
-                    {
-                        book.Title = updatedBook.Title;
-                        book.Author = updatedBook.Author;
-                        book.Year = updatedBook.Year;
-                    }
-                }
+                _context.Books.Update(book);
+                _context.SaveChanges();
                 return RedirectToAction("Index");
             }
-            return View(updatedBook);
+            return View(book);
         }
 
         public IActionResult Delete(int id)
         {
-            foreach (var book in books)
+            BookModel? book = _context.Books.Find(id);
+            if (book == null)
             {
-                if (book.Id == id)
-                {
-                    return View(book);
-                }
+                return NotFound();
             }
-            return NotFound();
+            return View(book);
         }
 
         [HttpPost]
         public IActionResult DeleteConfirmed(int id)
         {
-            BookModel bookToDelete = null;
-
-            foreach (var book in books)
+            BookModel? book = _context.Books.Find(id);
+            if (book != null)
             {
-                if (book.Id == id)
-                {
-                    bookToDelete = book;
-                }
+                _context.Books.Remove(book);
+                _context.SaveChanges();
             }
-
-            if (bookToDelete != null)
-            {
-                books.Remove(bookToDelete);
-            }
-
             return RedirectToAction("Index");
         }
     }
