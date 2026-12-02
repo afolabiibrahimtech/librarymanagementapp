@@ -1,5 +1,6 @@
 using librarymanagementapp.Data;
 using librarymanagementapp.Models;
+using librarymanagementapp.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -26,40 +27,45 @@ namespace librarymanagementapp.Controllers
 
         public IActionResult Create()
         {
-            ViewBag.Students = _context.Students.ToList();
-            ViewBag.Books = _context.Books.ToList();
+            BorrowCreateViewModel model = new BorrowCreateViewModel();
+            model.BorrowDate = DateTime.Today;
+            model.Students = _context.Students.ToList();
+            model.Books = _context.Books.ToList();
 
-            BorrowModel borrow = new BorrowModel();
-            borrow.BorrowDate = DateTime.Today;
-            return View(borrow);
+            return View(model);
         }
 
         [HttpPost]
-        public IActionResult Create(BorrowModel borrow)
+        public IActionResult Create(BorrowCreateViewModel model)
         {
             foreach (var b in _context.Borrows.ToList())
             {
-                if (b.BookId == borrow.BookId && b.ReturnDate == null)
+                if (b.BookId == model.BookId && b.ReturnDate == null)
                 {
                     ModelState.AddModelError("BookId", "This book is already borrowed and has not been returned.");
                 }
             }
 
-            if (borrow.BorrowDate > DateTime.Today)
+            if (model.BorrowDate > DateTime.Today)
             {
                 ModelState.AddModelError("BorrowDate", "Borrow date cannot be in the future.");
             }
 
             if (ModelState.IsValid)
             {
+                BorrowModel borrow = new BorrowModel();
+                borrow.StudentId = model.StudentId;
+                borrow.BookId = model.BookId;
+                borrow.BorrowDate = model.BorrowDate;
+
                 _context.Borrows.Add(borrow);
                 _context.SaveChanges();
                 return RedirectToAction("Index");
             }
 
-            ViewBag.Students = _context.Students.ToList();
-            ViewBag.Books = _context.Books.ToList();
-            return View(borrow);
+            model.Students = _context.Students.ToList();
+            model.Books = _context.Books.ToList();
+            return View(model);
         }
 
         [HttpPost]

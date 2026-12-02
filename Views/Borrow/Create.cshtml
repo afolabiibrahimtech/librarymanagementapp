@@ -1,4 +1,4 @@
-@model librarymanagementapp.Models.BorrowModel
+@model librarymanagementapp.ViewModels.BorrowCreateViewModel
 
 <h2>Record Borrow</h2>
 
@@ -7,7 +7,7 @@
         <label asp-for="StudentId" class="form-label"></label>
         <select asp-for="StudentId" class="form-select">
             <option value="0">-- Select a student --</option>
-            @foreach (var student in ViewBag.Students)
+            @foreach (var student in Model.Students)
             {
                 <option value="@student.Id">@student.Name</option>
             }
@@ -19,7 +19,7 @@
         <label asp-for="BookId" class="form-label"></label>
         <select asp-for="BookId" class="form-select">
             <option value="0">-- Select a book --</option>
-            @foreach (var book in ViewBag.Books)
+            @foreach (var book in Model.Books)
             {
                 <option value="@book.Id">@book.Title</option>
             }
