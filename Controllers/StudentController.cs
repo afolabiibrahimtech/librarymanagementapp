@@ -1,3 +1,4 @@
+using librarymanagementapp.Data;
 using librarymanagementapp.Models;
 using Microsoft.AspNetCore.Mvc;
 
@@ -5,15 +6,16 @@ namespace librarymanagementapp.Controllers
 {
     public class StudentController : Controller
     {
-        public static List<StudentModel> students = new List<StudentModel>()
+        private readonly LibraryDbContext _context;
+
+        public StudentController(LibraryDbContext context)
         {
-            new StudentModel { Id = 1, Name = "John Smith", Email = "john@email.com", Phone = "403-555-1234" },
-            new StudentModel { Id = 2, Name = "Sara Lee", Email = "sara@email.com", Phone = "403-555-5678" },
-            new StudentModel { Id = 3, Name = "David Brown", Email = "david@email.com", Phone = "403-555-9012" }
-        };
+            _context = context;
+        }
 
         public IActionResult Index()
         {
+            List<StudentModel> students = _context.Students.ToList();
             return View(students);
         }
 
@@ -27,16 +29,8 @@ namespace librarymanagementapp.Controllers
         {
             if (ModelState.IsValid)
             {
-                int newId = 1;
-                foreach (var s in students)
-                {
-                    if (s.Id >= newId)
-                    {
-                        newId = s.Id + 1;
-                    }
-                }
-                student.Id = newId;
-                students.Add(student);
+                _context.Students.Add(student);
+                _context.SaveChanges();
                 return RedirectToAction("Index");
             }
             return View(student);
@@ -44,33 +38,24 @@ namespace librarymanagementapp.Controllers
 
         public IActionResult Edit(int id)
         {
-            foreach (var student in students)
+            StudentModel? student = _context.Students.Find(id);
+            if (student == null)
             {
-                if (student.Id == id)
-                {
-                    return View(student);
-                }
+                return NotFound();
             }
-            return NotFound();
+            return View(student);
         }
 
         [HttpPost]
-        public IActionResult Edit(StudentModel updatedStudent)
+        public IActionResult Edit(StudentModel student)
         {
             if (ModelState.IsValid)
             {
-                foreach (var student in students)
-                {
-                    if (student.Id == updatedStudent.Id)
-                    {
-                        student.Name = updatedStudent.Name;
-                        student.Email = updatedStudent.Email;
-                        student.Phone = updatedStudent.Phone;
-                    }
-                }
+                _context.Students.Update(student);
+                _context.SaveChanges();
                 return RedirectToAction("Index");
             }
-            return View(updatedStudent);
+            return View(student);
         }
     }
 }

@@ -22,7 +22,7 @@ namespace librarymanagementapp.Controllers
 
         public IActionResult Create()
         {
-            ViewBag.Students = StudentController.students;
+            ViewBag.Students = _context.Students.ToList();
             ViewBag.Books = _context.Books.ToList();
 
             BorrowModel borrow = new BorrowModel();
@@ -48,14 +48,7 @@ namespace librarymanagementapp.Controllers
 
             if (ModelState.IsValid)
             {
-                foreach (var student in StudentController.students)
-                {
-                    if (student.Id == borrow.StudentId)
-                    {
-                        borrow.Student = student;
-                    }
-                }
-
+                borrow.Student = _context.Students.Find(borrow.StudentId);
                 borrow.Book = _context.Books.Find(borrow.BookId);
 
                 int newId = 1;
@@ -71,7 +64,7 @@ namespace librarymanagementapp.Controllers
                 return RedirectToAction("Index");
             }
 
-            ViewBag.Students = StudentController.students;
+            ViewBag.Students = _context.Students.ToList();
             ViewBag.Books = _context.Books.ToList();
             return View(borrow);
         }
