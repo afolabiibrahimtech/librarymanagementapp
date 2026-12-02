@@ -1,14 +1,13 @@
 using librarymanagementapp.Data;
 using librarymanagementapp.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace librarymanagementapp.Controllers
 {
     public class BorrowController : Controller
     {
         private readonly LibraryDbContext _context;
-
-        private static List<BorrowModel> borrows = new List<BorrowModel>();
 
         public BorrowController(LibraryDbContext context)
         {
@@ -17,6 +16,11 @@ namespace librarymanagementapp.Controllers
 
         public IActionResult Index()
         {
+            List<BorrowModel> borrows = _context.Borrows
+                .Include(b => b.Student)
+                .Include(b => b.Book)
+                .ToList();
+
             return View(borrows);
         }
 
@@ -33,7 +37,7 @@ namespace librarymanagementapp.Controllers
         [HttpPost]
         public IActionResult Create(BorrowModel borrow)
         {
-            foreach (var b in borrows)
+            foreach (var b in _context.Borrows.ToList())
             {
                 if (b.BookId == borrow.BookId && b.ReturnDate == null)
                 {
@@ -48,19 +52,8 @@ namespace librarymanagementapp.Controllers
 
             if (ModelState.IsValid)
             {
-                borrow.Student = _context.Students.Find(borrow.StudentId);
-                borrow.Book = _context.Books.Find(borrow.BookId);
-
-                int newId = 1;
-                foreach (var b in borrows)
-                {
-                    if (b.Id >= newId)
-                    {
-                        newId = b.Id + 1;
-                    }
-                }
-                borrow.Id = newId;
-                borrows.Add(borrow);
+                _context.Borrows.Add(borrow);
+                _context.SaveChanges();
                 return RedirectToAction("Index");
             }
 
@@ -72,13 +65,14 @@ namespace librarymanagementapp.Controllers
         [HttpPost]
         public IActionResult Return(int id)
         {
-            foreach (var borrow in borrows)
+            BorrowModel? borrow = _context.Borrows.Find(id);
+
+            if (borrow != null && borrow.ReturnDate == null)
             {
-                if (borrow.Id == id && borrow.ReturnDate == null)
-                {
-                    borrow.ReturnDate = DateTime.Today;
-                }
+                borrow.ReturnDate = DateTime.Today;
+                _context.SaveChanges();
             }
+
             return RedirectToAction("Index");
         }
     }
