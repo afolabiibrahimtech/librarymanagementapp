@@ -35,6 +35,7 @@ namespace librarymanagementapp.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Create(BookModel book)
         {
             if (ModelState.IsValid)
@@ -57,6 +58,7 @@ namespace librarymanagementapp.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Edit(BookModel book)
         {
             if (ModelState.IsValid)
@@ -79,6 +81,7 @@ namespace librarymanagementapp.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult DeleteConfirmed(int id)
         {
             BookModel? book = _context.Books.Find(id);

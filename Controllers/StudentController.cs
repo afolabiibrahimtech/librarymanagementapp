@@ -25,6 +25,7 @@ namespace librarymanagementapp.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Create(StudentModel student)
         {
             if (ModelState.IsValid)
@@ -47,6 +48,7 @@ namespace librarymanagementapp.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Edit(StudentModel student)
         {
             if (ModelState.IsValid)
