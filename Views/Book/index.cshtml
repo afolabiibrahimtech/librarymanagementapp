@@ -1,10 +1,18 @@
 @model List<librarymanagementapp.Models.BookModel>
 
+@{
+    bool canEdit = User.IsInRole("Admin") || User.IsInRole("Staff");
+    bool isAdmin = User.IsInRole("Admin");
+}
+
 <link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.bootstrap5.min.css" />
 
 <h2>Book List</h2>
 
-<a asp-action="Create" class="btn btn-primary mb-3">Add New Book</a>
+@if (canEdit)
+{
+    <a asp-action="Create" class="btn btn-primary mb-3">Add New Book</a>
+}
 
 <table id="bookTable" class="table">
     <thead>
@@ -23,12 +31,20 @@
                 <td>@book.Author</td>
                 <td>@book.Year</td>
                 <td>
-                    <a asp-action="Details" asp-route-id="@book.Id">Details</a> |
-                    <a asp-action="Edit" asp-route-id="@book.Id">Edit</a> |
-                    <form asp-action="DeleteConfirmed" method="post" class="delete-form d-inline" data-title="@book.Title">
-                        <input type="hidden" name="id" value="@book.Id" />
-                        <button type="submit" class="btn btn-link text-danger p-0 align-baseline">Delete</button>
-                    </form>
+                    <a asp-action="Details" asp-route-id="@book.Id">Details</a>
+                    @if (canEdit)
+                    {
+                        <span>|</span>
+                        <a asp-action="Edit" asp-route-id="@book.Id">Edit</a>
+                    }
+                    @if (isAdmin)
+                    {
+                        <span>|</span>
+                        <form asp-action="DeleteConfirmed" method="post" class="delete-form d-inline" data-title="@book.Title">
+                            <input type="hidden" name="id" value="@book.Id" />
+                            <button type="submit" class="btn btn-link text-danger p-0 align-baseline">Delete</button>
+                        </form>
+                    }
                 </td>
             </tr>
         }

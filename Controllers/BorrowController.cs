@@ -1,11 +1,13 @@
 using librarymanagementapp.Data;
 using librarymanagementapp.Models;
 using librarymanagementapp.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace librarymanagementapp.Controllers
 {
+    [Authorize]
     public class BorrowController : Controller
     {
         private readonly LibraryDbContext _context;
@@ -25,6 +27,7 @@ namespace librarymanagementapp.Controllers
             return View(borrows);
         }
 
+        [Authorize(Roles = "Admin,Staff")]
         public IActionResult Create()
         {
             BorrowCreateViewModel model = new BorrowCreateViewModel();
@@ -36,6 +39,8 @@ namespace librarymanagementapp.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Staff")]
         public IActionResult Create(BorrowCreateViewModel model)
         {
             foreach (var b in _context.Borrows.ToList())
@@ -69,6 +74,8 @@ namespace librarymanagementapp.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Staff")]
         public IActionResult Return(int id)
         {
             BorrowModel? borrow = _context.Borrows.Find(id);

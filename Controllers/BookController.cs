@@ -1,9 +1,11 @@
 using librarymanagementapp.Data;
 using librarymanagementapp.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace librarymanagementapp.Controllers
 {
+    [Authorize]
     public class BookController : Controller
     {
         private readonly LibraryDbContext _context;
@@ -29,6 +31,7 @@ namespace librarymanagementapp.Controllers
             return View(book);
         }
 
+        [Authorize(Roles = "Admin,Staff")]
         public IActionResult Create()
         {
             return View();
@@ -36,6 +39,7 @@ namespace librarymanagementapp.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Staff")]
         public IActionResult Create(BookModel book)
         {
             if (ModelState.IsValid)
@@ -47,6 +51,7 @@ namespace librarymanagementapp.Controllers
             return View(book);
         }
 
+        [Authorize(Roles = "Admin,Staff")]
         public IActionResult Edit(int id)
         {
             BookModel? book = _context.Books.Find(id);
@@ -59,6 +64,7 @@ namespace librarymanagementapp.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Staff")]
         public IActionResult Edit(BookModel book)
         {
             if (ModelState.IsValid)
@@ -70,6 +76,7 @@ namespace librarymanagementapp.Controllers
             return View(book);
         }
 
+        [Authorize(Roles = "Admin")]
         public IActionResult Delete(int id)
         {
             BookModel? book = _context.Books.Find(id);
@@ -82,6 +89,7 @@ namespace librarymanagementapp.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public IActionResult DeleteConfirmed(int id)
         {
             BookModel? book = _context.Books.Find(id);

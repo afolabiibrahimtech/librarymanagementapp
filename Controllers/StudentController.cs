@@ -1,9 +1,11 @@
 using librarymanagementapp.Data;
 using librarymanagementapp.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace librarymanagementapp.Controllers
 {
+    [Authorize]
     public class StudentController : Controller
     {
         private readonly LibraryDbContext _context;
@@ -19,6 +21,7 @@ namespace librarymanagementapp.Controllers
             return View(students);
         }
 
+        [Authorize(Roles = "Admin,Staff")]
         public IActionResult Create()
         {
             return View();
@@ -26,6 +29,7 @@ namespace librarymanagementapp.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Staff")]
         public IActionResult Create(StudentModel student)
         {
             if (ModelState.IsValid)
@@ -37,6 +41,7 @@ namespace librarymanagementapp.Controllers
             return View(student);
         }
 
+        [Authorize(Roles = "Admin,Staff")]
         public IActionResult Edit(int id)
         {
             StudentModel? student = _context.Students.Find(id);
@@ -49,6 +54,7 @@ namespace librarymanagementapp.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Staff")]
         public IActionResult Edit(StudentModel student)
         {
             if (ModelState.IsValid)

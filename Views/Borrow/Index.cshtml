@@ -1,10 +1,17 @@
 @model List<librarymanagementapp.Models.BorrowModel>
 
+@{
+    bool canEdit = User.IsInRole("Admin") || User.IsInRole("Staff");
+}
+
 <link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.bootstrap5.min.css" />
 
 <h2>Borrowing List</h2>
 
-<a asp-action="Create" class="btn btn-primary mb-3">Record Borrow</a>
+@if (canEdit)
+{
+    <a asp-action="Create" class="btn btn-primary mb-3">Record Borrow</a>
+}
 
 <table id="borrowTable" class="table">
     <thead>
@@ -34,7 +41,7 @@
                     }
                 </td>
                 <td>
-                    @if (borrow.ReturnDate == null)
+                    @if (borrow.ReturnDate == null && canEdit)
                     {
                         <form asp-action="Return" method="post" class="return-form" data-title="@borrow.Book?.Title">
                             <input type="hidden" name="id" value="@borrow.Id" />
