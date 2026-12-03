@@ -16,15 +16,18 @@
         </div>
     </div>
 
-    <div class="col-md-4 mb-3">
-        <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">Students</h5>
-                <p class="card-text">View, add and edit students.</p>
-                <a asp-controller="Student" asp-action="Index" class="btn btn-primary">Go to Students</a>
+    @if (User.IsInRole("Admin") || User.IsInRole("Staff"))
+    {
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Students</h5>
+                    <p class="card-text">View, add and edit students.</p>
+                    <a asp-controller="Student" asp-action="Index" class="btn btn-primary">Go to Students</a>
+                </div>
             </div>
         </div>
-    </div>
+    }
 
     <div class="col-md-4 mb-3">
         <div class="card">

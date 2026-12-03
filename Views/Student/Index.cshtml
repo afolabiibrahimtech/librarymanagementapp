@@ -1,17 +1,10 @@
 @model List<librarymanagementapp.Models.StudentModel>
 
-@{
-    bool canEdit = User.IsInRole("Admin") || User.IsInRole("Staff");
-}
-
 <link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.bootstrap5.min.css" />
 
 <h2>Student List</h2>
 
-@if (canEdit)
-{
-    <a asp-action="Create" class="btn btn-primary mb-3">Add New Student</a>
-}
+<a asp-action="Create" class="btn btn-primary mb-3">Add New Student</a>
 
 <table id="studentTable" class="table">
     <thead>
@@ -30,10 +23,7 @@
                 <td>@student.Email</td>
                 <td>@student.Phone</td>
                 <td>
-                    @if (canEdit)
-                    {
-                        <a asp-action="Edit" asp-route-id="@student.Id" class="btn btn-warning btn-sm">Edit</a>
-                    }
+                    <a asp-action="Edit" asp-route-id="@student.Id" class="btn btn-warning btn-sm">Edit</a>
                 </td>
             </tr>
         }
