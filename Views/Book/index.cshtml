@@ -25,7 +25,10 @@
                 <td>
                     <a asp-action="Details" asp-route-id="@book.Id">Details</a> |
                     <a asp-action="Edit" asp-route-id="@book.Id">Edit</a> |
-                    <a asp-action="Delete" asp-route-id="@book.Id">Delete</a>
+                    <form asp-action="DeleteConfirmed" method="post" class="delete-form d-inline" data-title="@book.Title">
+                        <input type="hidden" name="id" value="@book.Id" />
+                        <button type="submit" class="btn btn-link text-danger p-0 align-baseline">Delete</button>
+                    </form>
                 </td>
             </tr>
         }
@@ -35,9 +38,30 @@
 @section Scripts {
     <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/2.1.8/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootbox.js/6.0.0/bootbox.min.js"></script>
     <script>
         $(document).ready(function () {
             $('#bookTable').DataTable();
+
+            $('#bookTable').on('submit', '.delete-form', function (e) {
+                e.preventDefault();
+                var form = this;
+                var title = $(form).data('title');
+
+                bootbox.confirm({
+                    title: 'Delete Book',
+                    message: 'Are you sure you want to delete "' + title + '"?',
+                    buttons: {
+                        confirm: { label: 'Yes, delete', className: 'btn-danger' },
+                        cancel: { label: 'Cancel', className: 'btn-secondary' }
+                    },
+                    callback: function (result) {
+                        if (result) {
+                            form.submit();
+                        }
+                    }
+                });
+            });
         });
     </script>
 }

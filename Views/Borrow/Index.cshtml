@@ -36,7 +36,7 @@
                 <td>
                     @if (borrow.ReturnDate == null)
                     {
-                        <form asp-action="Return" method="post">
+                        <form asp-action="Return" method="post" class="return-form" data-title="@borrow.Book?.Title">
                             <input type="hidden" name="id" value="@borrow.Id" />
                             <button type="submit" class="btn btn-success btn-sm">Return</button>
                         </form>
@@ -50,9 +50,30 @@
 @section Scripts {
     <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/2.1.8/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootbox.js/6.0.0/bootbox.min.js"></script>
     <script>
         $(document).ready(function () {
             $('#borrowTable').DataTable();
+
+            $('#borrowTable').on('submit', '.return-form', function (e) {
+                e.preventDefault();
+                var form = this;
+                var title = $(form).data('title');
+
+                bootbox.confirm({
+                    title: 'Return Book',
+                    message: 'Mark "' + title + '" as returned?',
+                    buttons: {
+                        confirm: { label: 'Yes, return it', className: 'btn-success' },
+                        cancel: { label: 'Cancel', className: 'btn-secondary' }
+                    },
+                    callback: function (result) {
+                        if (result) {
+                            form.submit();
+                        }
+                    }
+                });
+            });
         });
     </script>
 }
