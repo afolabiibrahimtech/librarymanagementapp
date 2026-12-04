@@ -93,11 +93,21 @@ namespace librarymanagementapp.Controllers
         public IActionResult DeleteConfirmed(int id)
         {
             BookModel? book = _context.Books.Find(id);
-            if (book != null)
+            if (book == null)
             {
-                _context.Books.Remove(book);
-                _context.SaveChanges();
+                return RedirectToAction("Index");
             }
+
+            bool hasBorrows = _context.Borrows.Any(b => b.BookId == id);
+            if (hasBorrows)
+            {
+                TempData["Error"] = "\"" + book.Title + "\" cannot be deleted because it has borrowing records.";
+                return RedirectToAction("Index");
+            }
+
+            _context.Books.Remove(book);
+            _context.SaveChanges();
+            TempData["Message"] = "\"" + book.Title + "\" was deleted.";
             return RedirectToAction("Index");
         }
     }
