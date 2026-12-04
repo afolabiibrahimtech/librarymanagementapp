@@ -29,6 +29,9 @@ var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
+    LibraryDbContext db = scope.ServiceProvider.GetRequiredService<LibraryDbContext>();
+    db.Database.Migrate();
+
     await SeedData.Initialize(scope.ServiceProvider);
 }
 

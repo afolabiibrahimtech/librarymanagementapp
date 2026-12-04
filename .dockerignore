@@ -1,0 +1,7 @@
+bin/
+obj/
+.git/
+.vscode/
+library.db
+library.db-shm
+library.db-wal
